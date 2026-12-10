@@ -15,6 +15,8 @@ GameObject:
   - component: {fileID: 8338859410621350675}
   - component: {fileID: 8696639974656912746}
   - component: {fileID: 4404319738678655788}
+  - component: {fileID: 8513386755085151005}
+  - component: {fileID: 6004684856042463025}
   m_Layer: 0
   m_Name: DonutPrefab
   m_TagString: Untagged
@@ -34,7 +36,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1.1, y: 0.25, z: 1.1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 4711444212483450690}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5002356138437877642
@@ -75,7 +78,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9065260078224620515}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -185,3 +188,105 @@ MonoBehaviour:
     m_InternalValue: 0
   CarrierClientId:
     m_InternalValue: 18446744073709551615
+--- !u!114 &8513386755085151005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9065260078224620515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 719bc4a5382acf8409295e005cc59dc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaterParty.Player.HoseVisualController
+  fpvHoseOffset: {x: 0.28, y: -0.16, z: 0.44}
+  fpvHoseLength: 0.72
+  fpvHoseRotAdjust: {x: 0, y: 0, z: 0}
+--- !u!114 &6004684856042463025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9065260078224620515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59a9c846d79462047b5f262ee98865e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaterParty.Player.SlapstickCharacterFX
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!1001 &5358598164207491139
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4673141291517362544}
+    m_Modifications:
+    - target: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.3068181
+      objectReference: {fileID: 0}
+    - target: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.3068181
+      objectReference: {fileID: 0}
+    - target: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.3068181
+      objectReference: {fileID: 0}
+    - target: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.8739346
+      objectReference: {fileID: 0}
+    - target: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4176411599728718210, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+      propertyPath: m_Name
+      value: Donut3DModel
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: -3150666782674182784, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+--- !u!4 &4711444212483450690 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8412731597849051391, guid: 7b1ab78e2361d584f84cf27959088803, type: 3}
+  m_PrefabInstance: {fileID: 5358598164207491139}
+  m_PrefabAsset: {fileID: 0}

@@ -1,72 +1,65 @@
-using System;
+﻿using System;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace WaterParty.Core
 {
     public static class ArenaPostProcessPolish
     {
         private static GameObject _volumeGo;
+        private static Material _skyMat;
 
-        private static readonly Color[] SkyColors =
+        private static readonly Color[] SkyTintColors =
         {
-            new Color(0.32f, 0.76f, 0.98f),
-            new Color(0.45f, 0.80f, 0.98f),
-            new Color(0.36f, 0.74f, 0.96f)
+            new Color(0.24f, 0.68f, 0.98f),
+            new Color(0.45f, 0.78f, 0.98f),
+            new Color(0.22f, 0.66f, 0.96f)
         };
 
-        private static readonly Color[] FogColors =
+        private static readonly Color[] GroundTintColors =
         {
-            new Color(0.68f, 0.90f, 1.00f),
-            new Color(0.76f, 0.91f, 0.99f),
-            new Color(0.70f, 0.90f, 1.00f)
+            new Color(0.48f, 0.76f, 0.92f),
+            new Color(0.76f, 0.72f, 0.66f),
+            new Color(0.14f, 0.48f, 0.78f)
         };
-
-        private static readonly Color[] AmbientColors =
-        {
-            new Color(0.56f, 0.66f, 0.76f),
-            new Color(0.64f, 0.62f, 0.60f),
-            new Color(0.58f, 0.70f, 0.80f)
-        };
-
-        private static readonly float[] FloorSmoothness = { 0.80f, 0.62f, 0.92f };
 
         public static void ApplyArenaAtmosphere(int idx)
         {
             idx = Mathf.Clamp(idx, 0, 2);
             EnsureGlobalPostProcess();
 
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = FogColors[idx];
-            RenderSettings.fogDensity = idx == 2 ? 0.0045f : 0.0028f;
-            RenderSettings.ambientLight = AmbientColors[idx];
+            RenderSettings.fog = false;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.80f, 0.91f, 1.00f);
+            RenderSettings.ambientEquatorColor = new Color(0.58f, 0.68f, 0.78f);
+            RenderSettings.ambientGroundColor = new Color(0.34f, 0.42f, 0.50f);
+
+            Shader skyShader = Shader.Find("Skybox/Procedural");
+            if (skyShader != null)
+            {
+                if (_skyMat == null) _skyMat = new Material(skyShader);
+                if (_skyMat.HasProperty("_SkyTint")) _skyMat.SetColor("_SkyTint", SkyTintColors[idx]);
+                if (_skyMat.HasProperty("_GroundColor")) _skyMat.SetColor("_GroundColor", GroundTintColors[idx]);
+                if (_skyMat.HasProperty("_AtmosphereThickness")) _skyMat.SetFloat("_AtmosphereThickness", 0.85f);
+                if (_skyMat.HasProperty("_Exposure")) _skyMat.SetFloat("_Exposure", 1.25f);
+                RenderSettings.skybox = _skyMat;
+            }
 
             Camera cam = Camera.main;
             if (cam != null)
             {
-                cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = SkyColors[idx];
+                cam.clearFlags = RenderSettings.skybox != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
+                cam.backgroundColor = SkyTintColors[idx];
+                cam.farClipPlane = 500f;
             }
 
             Light sun = UnityEngine.Object.FindFirstObjectByType<Light>();
             if (sun != null)
             {
                 sun.shadows = LightShadows.Soft;
-                sun.shadowStrength = 0.68f;
-                sun.intensity = 1.25f;
-            }
-
-            GameObject arena = GameObject.Find("Arena");
-            if (arena != null)
-            {
-                Transform floor = arena.transform.Find("Floor");
-                if (floor != null && floor.GetComponent<Renderer>() != null)
-                {
-                    Material m = floor.GetComponent<Renderer>().sharedMaterial;
-                    if (m != null && m.HasProperty("_Smoothness"))
-                        m.SetFloat("_Smoothness", FloorSmoothness[idx]);
-                }
+                sun.shadowStrength = 0.72f;
+                sun.intensity = 1.45f;
             }
         }
 
@@ -93,9 +86,9 @@ namespace WaterParty.Core
             if (bloomType != null)
             {
                 object bloom = addComp.Invoke(profile, new object[] { bloomType, true });
-                SetParam(bloom, "intensity", 0.42f);
-                SetParam(bloom, "threshold", 0.95f);
-                SetParam(bloom, "scatter", 0.60f);
+                SetParam(bloom, "intensity", 0.25f);
+                SetParam(bloom, "threshold", 1.05f);
+                SetParam(bloom, "scatter", 0.55f);
             }
 
             Type toneType = Type.GetType("UnityEngine.Rendering.Universal.Tonemapping, Unity.RenderPipelines.Universal.Runtime");

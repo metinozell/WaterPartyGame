@@ -1,191 +1,43 @@
 {
-  "project": "3v3 Physics Party Game 3D Asset Pack",
-  "art_direction": "Stylized PBR (Matte Plastic, Vinyl/Rubber, Soft Plush)",
-  "team_palette": {
-    "coral_orange": "#FF5A36",
-    "ice_blue": "#38BDF8"
+  "project": "3v3 Physics Party Game \u2014 Redesigned Party Arenas (v3)",
+  "arena_dimensions_m": {
+    "width_x": 34.0,
+    "depth_z": 22.0,
+    "goal_opening_z": [
+      -3.6,
+      3.6
+    ]
   },
-  "shared_character_capsule": {
-    "radius_m": 0.45,
-    "height_m": 1.4
-  },
-  "asset_count": 22,
+  "highlights": [
+    "All 3 arenas rebuilt to match stylized party-stadium concept art with UV coordinates, normals, and zero playable-area collisions",
+    "Arena 1: Segmented coral/yellow/blue inflatable bumper tubes, 2 gantry arches with curtains, 4 tri-color rollers, 4 giant rubber ducks, 4 wacky tube dancers, floodlights & bunting",
+    "Arena 2: Two-tone yellow/green kitchen sponge perimeter bumpers, giant chrome gooseneck faucet with water stream, soap bottles, dish drying racks, 4-burner stoves, toasters & sunny garden window",
+    "Arena 3: Tapered bow & rounded stern research ship with raised platforms & stairs, coral/yellow inflatable bumpers, 4 giant rubber ducks, 4 wacky tube dancers, twin masts, bunting & arctic icebergs"
+  ],
   "assets": [
     {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/characters/firefighter_penguin.glb",
-      "triangles": 3428,
-      "vertices": 2144,
+      "file": "arenas/arena1_foamy_car_wash.glb",
+      "triangles": 54116,
+      "vertices": 41368,
       "nodes": 11,
-      "materials": 7,
-      "size_bytes": 103584
+      "materials": 13,
+      "size_bytes": 2006664
     },
     {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/characters/lifeguard_corgi.glb",
-      "triangles": 3992,
-      "vertices": 2461,
-      "nodes": 11,
-      "materials": 6,
-      "size_bytes": 119064
+      "file": "arenas/arena2_giant_kitchen_counter.glb",
+      "triangles": 13536,
+      "vertices": 13585,
+      "nodes": 3,
+      "materials": 15,
+      "size_bytes": 610512
     },
     {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/characters/inflatable_frog.glb",
-      "triangles": 4120,
-      "vertices": 2436,
-      "nodes": 11,
-      "materials": 6,
-      "size_bytes": 118784
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/characters/glacier_seal.glb",
-      "triangles": 3712,
-      "vertices": 2196,
-      "nodes": 11,
-      "materials": 5,
-      "size_bytes": 107432
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/equipment/fire_hose_nozzle.glb",
-      "triangles": 912,
-      "vertices": 628,
-      "nodes": 2,
-      "materials": 3,
-      "size_bytes": 29804
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/equipment/tank_fire_extinguisher.glb",
-      "triangles": 428,
-      "vertices": 355,
-      "nodes": 1,
-      "materials": 3,
-      "size_bytes": 17332
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/equipment/tank_giant_soda.glb",
-      "triangles": 296,
-      "vertices": 320,
-      "nodes": 1,
-      "materials": 3,
-      "size_bytes": 14352
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/equipment/tank_square_aquarium.glb",
-      "triangles": 252,
-      "vertices": 237,
-      "nodes": 2,
-      "materials": 4,
-      "size_bytes": 13256
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/gameplay/torus_ball_standard.glb",
-      "triangles": 1440,
-      "vertices": 856,
-      "nodes": 1,
-      "materials": 3,
-      "size_bytes": 40356
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/gameplay/torus_ball_golden.glb",
-      "triangles": 1152,
-      "vertices": 627,
-      "nodes": 1,
-      "materials": 1,
-      "size_bytes": 29980
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/gameplay/goal_coral_orange.glb",
-      "triangles": 788,
-      "vertices": 540,
-      "nodes": 1,
-      "materials": 3,
-      "size_bytes": 27228
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/gameplay/goal_ice_blue.glb",
-      "triangles": 788,
-      "vertices": 540,
-      "nodes": 1,
-      "materials": 3,
-      "size_bytes": 27216
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/gameplay/fire_hydrant.glb",
-      "triangles": 516,
-      "vertices": 413,
-      "nodes": 1,
-      "materials": 2,
-      "size_bytes": 19620
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/gameplay/powerup_turbo_pressure.glb",
-      "triangles": 648,
-      "vertices": 433,
-      "nodes": 2,
-      "materials": 2,
-      "size_bytes": 21304
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/gameplay/powerup_foam_barrier.glb",
-      "triangles": 1200,
-      "vertices": 736,
-      "nodes": 2,
-      "materials": 2,
-      "size_bytes": 35808
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/gameplay/powerup_heavy_giant_torus.glb",
-      "triangles": 1104,
-      "vertices": 658,
-      "nodes": 2,
-      "materials": 2,
-      "size_bytes": 31604
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/gameplay/foam_barrier_wall.glb",
-      "triangles": 5184,
-      "vertices": 3159,
-      "nodes": 1,
-      "materials": 1,
-      "size_bytes": 154596
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/ui_vfx/diegetic_foot_pressure_ring.glb",
-      "triangles": 144,
-      "vertices": 148,
-      "nodes": 1,
-      "materials": 2,
-      "size_bytes": 7116
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/ui_vfx/diegetic_drop_target_ring.glb",
-      "triangles": 128,
-      "vertices": 132,
-      "nodes": 1,
-      "materials": 2,
-      "size_bytes": 6560
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/arenas/arena1_foamy_car_wash.glb",
-      "triangles": 2304,
-      "vertices": 2000,
+      "file": "arenas/arena3_glacier_research_ship.glb",
+      "triangles": 49348,
+      "vertices": 37348,
       "nodes": 7,
-      "materials": 8,
-      "size_bytes": 93768
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/arenas/arena2_giant_kitchen_counter.glb",
-      "triangles": 544,
-      "vertices": 694,
-      "nodes": 3,
-      "materials": 9,
-      "size_bytes": 33324
-    },
-    {
-      "file": "artifacts/file_generation/ttl=63d/intermediate/glb_pack/arenas/arena3_glacier_research_ship.glb",
-      "triangles": 948,
-      "vertices": 736,
-      "nodes": 3,
-      "materials": 7,
-      "size_bytes": 37272
+      "materials": 13,
+      "size_bytes": 1808556
     }
   ]
 }

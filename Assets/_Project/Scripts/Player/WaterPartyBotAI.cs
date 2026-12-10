@@ -1,4 +1,4 @@
-using Unity.Netcode;
+﻿using Unity.Netcode;
 using UnityEngine;
 using WaterParty.Gameplay;
 using WaterParty.Network;
@@ -18,26 +18,6 @@ namespace WaterParty.Player
         {
             _motor = GetComponent<SlipperyPlayerMotor>();
             _hose = GetComponent<WaterHoseController>();
-        }
-
-        public override void OnNetworkSpawn()
-        {
-            ApplyTeamBadge();
-        }
-
-        private void ApplyTeamBadge()
-        {
-            bool isOrange = _motor != null && _motor.TeamIndex.Value == 0;
-            Color teamCol = isOrange ? new Color(1f, 0.45f, 0.12f) : new Color(0.15f, 0.72f, 1f);
-            GameObject ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            ring.name = "TeamMarker";
-            ring.transform.SetParent(transform, false);
-            ring.transform.localPosition = new Vector3(0f, 0.04f, 0f);
-            ring.transform.localScale = new Vector3(1.25f, 0.03f, 1.25f);
-            Destroy(ring.GetComponent<Collider>());
-            Shader s = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            Material m = new Material(s); m.color = teamCol;
-            ring.GetComponent<Renderer>().sharedMaterial = m;
         }
 
         private void Update()

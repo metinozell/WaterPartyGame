@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using WaterParty.Network;
@@ -14,11 +14,13 @@ namespace WaterParty.Core
         public static readonly string[] ArenaNames = { "OTO YIKAMA (DENGELİ)", "DEV MUTFAK (YAĞLI ZEMİN)", "BUZUL GEMİSİ (EKSTREM BUZ)" };
         private static readonly float[] ArenaDrags = { 0.65f, 0.40f, 0.16f };
         private static readonly float[] ArenaMaxSpeeds = { 14.5f, 16.5f, 18.0f };
-        private static readonly Color[] LightColors = { new Color(1f, 0.99f, 0.96f), new Color(1f, 0.95f, 0.88f), new Color(0.86f, 0.96f, 1f) };
+        private static readonly Color[] LightColors = { new Color(1f, 0.99f, 0.96f), new Color(1f, 0.95f, 0.88f), new Color(0.88f, 0.97f, 1f) };
 
-        private GameObject _propsRoot;
+        private GameObject _vfxRoot;
+        private Transform _shipHull;
         private readonly List<Transform> _spinners = new List<Transform>();
         private readonly List<Transform> _dancers = new List<Transform>();
+        private readonly List<Vector3> _dancerBasePos = new List<Vector3>();
         private bool _arenaExpanded;
 
         private void Awake()
@@ -26,6 +28,7 @@ namespace WaterParty.Core
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             EnsureExpandedArena();
+            ApplyThemeVisuals(0);
         }
 
         public override void OnNetworkSpawn()
@@ -44,11 +47,10 @@ namespace WaterParty.Core
             GameObject arena = GameObject.Find("Arena");
             if (arena != null)
             {
-                // Eski kucuk greybox ve Arena3DModel parcalarini tamamen gizle/kapat
                 for (int i = 0; i < arena.transform.childCount; i++)
                 {
                     Transform ch = arena.transform.GetChild(i);
-                    if (ch.name != "Floor" && ch.name != "Walls")
+                    if (ch.name != "Floor" && ch.name != "Walls" && !ch.name.StartsWith("ArenaModel_"))
                         ch.gameObject.SetActive(false);
                 }
 
@@ -58,6 +60,8 @@ namespace WaterParty.Core
                     floor.gameObject.SetActive(true);
                     floor.position = new Vector3(0f, -0.25f, 0f);
                     floor.localScale = new Vector3(34.4f, 0.5f, 22.4f);
+                    var fr = floor.GetComponent<Renderer>();
+                    if (fr != null) fr.enabled = false;
                 }
 
                 Transform walls = arena.transform.Find("Walls");
@@ -72,10 +76,10 @@ namespace WaterParty.Core
                     }
                 }
 
-                SetWallTransform(arena.transform, "Walls/Wall_North", new Vector3(0f, 1.5f, 11.25f), new Vector3(35.0f, 3.0f, 0.5f));
-                SetWallTransform(arena.transform, "Walls/Wall_South", new Vector3(0f, 1.5f, -11.25f), new Vector3(35.0f, 3.0f, 0.5f));
-                SetWallTransform(arena.transform, "Walls/Wall_East", new Vector3(17.25f, 1.5f, 0f), new Vector3(0.5f, 3.0f, 23.0f));
-                SetWallTransform(arena.transform, "Walls/Wall_West", new Vector3(-17.25f, 1.5f, 0f), new Vector3(0.5f, 3.0f, 23.0f));
+                SetPhysicsWall(arena.transform, "Walls/Wall_North", new Vector3(0f, 1.5f, 11.25f), new Vector3(35.0f, 3.0f, 0.5f));
+                SetPhysicsWall(arena.transform, "Walls/Wall_South", new Vector3(0f, 1.5f, -11.25f), new Vector3(35.0f, 3.0f, 0.5f));
+                SetPhysicsWall(arena.transform, "Walls/Wall_East", new Vector3(17.25f, 1.5f, 0f), new Vector3(0.5f, 3.0f, 23.0f));
+                SetPhysicsWall(arena.transform, "Walls/Wall_West", new Vector3(-17.25f, 1.5f, 0f), new Vector3(0.5f, 3.0f, 23.0f));
             }
 
             ConfigureGoal("Goal_Orange", -16.0f);
@@ -89,20 +93,21 @@ namespace WaterParty.Core
             if (pS != null) pS.transform.position = new Vector3(0f, 0.5f, -7.8f);
         }
 
-        private static void SetWallTransform(Transform root, string path, Vector3 pos, Vector3 sc)
+        private static void SetPhysicsWall(Transform root, string path, Vector3 pos, Vector3 sc)
         {
             Transform w = root.Find(path);
             if (w == null) return;
             w.gameObject.SetActive(true);
             w.position = pos;
             w.localScale = sc;
+            var r = w.GetComponent<Renderer>();
+            if (r != null) r.enabled = false;
         }
 
         private static void ConfigureGoal(string goalName, float targetX)
         {
             GameObject g = GameObject.Find(goalName);
             if (g == null) return;
-
             g.transform.rotation = Quaternion.identity;
             g.transform.position = new Vector3(targetX, 0f, 0f);
 
@@ -112,9 +117,11 @@ namespace WaterParty.Core
             trig.center = new Vector3(0f, 1.75f, 0f);
             trig.size = new Vector3(2.8f, 3.5f, 6.8f);
 
-            // Eski cift kale modellerini ve ic collider'lari kapat (tek temiz neon kale kullanilir)
             for (int i = 0; i < g.transform.childCount; i++)
-                g.transform.GetChild(i).gameObject.SetActive(false);
+            {
+                Transform ch = g.transform.GetChild(i);
+                ch.gameObject.SetActive(ch.name == "Goal3DModel");
+            }
         }
 
         private static void ShiftSpawns(string groupName, float xPos)
@@ -131,16 +138,24 @@ namespace WaterParty.Core
         private void Update()
         {
             for (int i = 0; i < _spinners.Count; i++)
-                if (_spinners[i] != null) _spinners[i].Rotate(Vector3.up, 160f * Time.deltaTime, Space.World);
+                if (_spinners[i] != null) _spinners[i].Rotate(Vector3.up, 180f * Time.deltaTime, Space.Self);
 
             for (int i = 0; i < _dancers.Count; i++)
             {
                 if (_dancers[i] == null) continue;
-                float bob = Mathf.Sin(Time.time * 4.5f + i * 1.3f) * 0.25f;
-                float sway = Mathf.Sin(Time.time * 3.2f + i * 0.9f) * 14f;
-                Vector3 lp = _dancers[i].localPosition;
-                _dancers[i].localPosition = new Vector3(lp.x, 1.65f + bob, lp.z);
-                _dancers[i].localRotation = Quaternion.Euler(0f, 0f, sway);
+                Vector3 bp = _dancerBasePos[i];
+                float bob = Mathf.Abs(Mathf.Sin(Time.time * 4.2f + i * 1.3f)) * 0.14f;
+                float swayZ = Mathf.Sin(Time.time * 3.4f + i * 0.9f) * 10f;
+                float swayX = Mathf.Cos(Time.time * 2.7f + i * 1.1f) * 6f;
+                _dancers[i].localPosition = new Vector3(bp.x, bp.y + bob, bp.z);
+                _dancers[i].localRotation = Quaternion.Euler(swayX, 0f, swayZ);
+            }
+
+            if (_shipHull != null)
+            {
+                float roll = Mathf.Sin(Time.time * 1.35f) * 1.1f;
+                float pitch = Mathf.Cos(Time.time * 1.05f) * 0.6f;
+                _shipHull.localRotation = Quaternion.Euler(pitch, 0f, roll);
             }
 
             if (!IsServer) return;
@@ -176,61 +191,48 @@ namespace WaterParty.Core
         private void ApplyThemeVisuals(int idx)
         {
             idx = Mathf.Clamp(idx, 0, 2);
-            Material floorMat = idx == 0 ? ProceduralSurfaceTextures.GetCarWashTile()
-                : (idx == 1 ? ProceduralSurfaceTextures.GetKitchenTile() : ProceduralSurfaceTextures.GetShipWood());
-            Material wallMat = idx == 0 ? ProceduralSurfaceTextures.GetCarWashWall()
-                : (idx == 1 ? ProceduralSurfaceTextures.GetKitchenWall() : ProceduralSurfaceTextures.GetShipWood());
+            _spinners.Clear();
+            _dancers.Clear();
+            _dancerBasePos.Clear();
+            _shipHull = null;
 
             GameObject arena = GameObject.Find("Arena");
             if (arena != null)
             {
-                Transform floor = arena.transform.Find("Floor");
-                if (floor != null && floor.GetComponent<Renderer>() != null)
-                    floor.GetComponent<Renderer>().sharedMaterial = floorMat;
-
-                SetWallVisual(arena.transform, "Walls/Wall_North", idx == 0, wallMat);
-                SetWallVisual(arena.transform, "Walls/Wall_South", idx != 2, wallMat);
-                SetWallVisual(arena.transform, "Walls/Wall_East", idx != 2, wallMat);
-                SetWallVisual(arena.transform, "Walls/Wall_West", idx != 2, wallMat);
+                for (int m = 0; m < 3; m++)
+                {
+                    Transform model = arena.transform.Find("ArenaModel_" + m);
+                    if (model == null) continue;
+                    bool active = (m == idx);
+                    model.gameObject.SetActive(active);
+                    if (active) CollectAnimatedPivots(model);
+                }
             }
 
             Light sun = FindFirstObjectByType<Light>();
             if (sun != null) sun.color = LightColors[idx];
 
-            if (_propsRoot != null) Destroy(_propsRoot);
-            _spinners.Clear();
-            _dancers.Clear();
-            _propsRoot = new GameObject("ArenaThemeProps");
-
-            ArenaPropsBuilder.BuildPartyStadiumFrame(_propsRoot.transform, _dancers, idx == 0);
+            if (_vfxRoot != null) Destroy(_vfxRoot);
+            _vfxRoot = new GameObject("ArenaAtmosphereRoot");
 
             if (idx == 0)
-            {
-                ArenaPropsBuilder.BuildCarWash(_propsRoot.transform, _spinners);
-                SpawnAtmosphereParticles(_propsRoot.transform, new Color(0.85f, 0.97f, 1f, 0.65f), 0.9f, 0.28f, 22f);
-            }
+                SpawnAtmosphereParticles(_vfxRoot.transform, new Color(0.85f, 0.97f, 1f, 0.65f), 0.9f, 0.28f, 22f);
             else if (idx == 1)
-            {
-                ArenaPropsBuilder.BuildKitchen(_propsRoot.transform);
-                SpawnAtmosphereParticles(_propsRoot.transform, new Color(1f, 0.95f, 0.88f, 0.35f), 1.3f, 0.65f, 16f);
-            }
+                SpawnAtmosphereParticles(_vfxRoot.transform, new Color(1f, 0.95f, 0.88f, 0.35f), 1.3f, 0.65f, 16f);
             else
-            {
-                ArenaPropsBuilder.BuildIceShip(_propsRoot.transform);
-                SpawnAtmosphereParticles(_propsRoot.transform, new Color(0.95f, 0.99f, 1f, 0.85f), -2.4f, 0.16f, 38f);
-            }
+                SpawnAtmosphereParticles(_vfxRoot.transform, new Color(0.95f, 0.99f, 1f, 0.85f), -2.4f, 0.16f, 38f);
 
             ArenaPostProcessPolish.ApplyArenaAtmosphere(idx);
         }
 
-        private static void SetWallVisual(Transform root, string path, bool visible, Material mat)
+        private void CollectAnimatedPivots(Transform root)
         {
-            Transform w = root.Find(path);
-            if (w == null) return;
-            var r = w.GetComponent<Renderer>();
-            if (r == null) return;
-            r.enabled = visible;
-            if (visible) r.sharedMaterial = mat;
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name.StartsWith("Pivot_CarWash_Roller_")) _spinners.Add(t);
+                else if (t.name.StartsWith("Pivot_Wacky_Dancer_")) { _dancers.Add(t); _dancerBasePos.Add(t.localPosition); }
+                else if (t.name == "Pivot_Rocking_Ship_Hull") _shipHull = t;
+            }
         }
 
         private static void SpawnAtmosphereParticles(Transform parent, Color col, float velY, float size, float rate)

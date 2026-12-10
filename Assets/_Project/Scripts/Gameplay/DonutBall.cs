@@ -1,4 +1,4 @@
-using Unity.Netcode;
+﻿using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Rendering;
 using WaterParty.Player;
@@ -13,6 +13,7 @@ namespace WaterParty.Gameplay
 
         private Rigidbody _rb;
         private Collider _col;
+        private Transform _beacon;
         private float _pickupCooldown;
         private bool _isGolden;
 
@@ -21,23 +22,52 @@ namespace WaterParty.Gameplay
             _rb = GetComponent<Rigidbody>();
             _col = GetComponent<Collider>();
             _isGolden = gameObject.name.Contains("Golden");
+            transform.localScale = Vector3.one * (_isGolden ? 1.55f : 1.35f);
             FixUrpMaterial();
+            BuildGroundBeacon();
         }
 
         private void FixUrpMaterial()
         {
             var rp = GraphicsSettings.defaultRenderPipeline;
             Material baseMat = rp != null ? rp.defaultMaterial : null;
-            Color targetCol = _isGolden ? new Color(1f, 0.82f, 0.1f) : new Color(1f, 0.38f, 0.15f);
+            Color targetCol = _isGolden ? new Color(1f, 0.86f, 0.12f) : new Color(1f, 0.28f, 0.55f);
+            Color emitCol = _isGolden ? new Color(0.95f, 0.72f, 0.05f) : new Color(0.85f, 0.15f, 0.42f);
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
-                if (r.sharedMaterial == null || r.sharedMaterial.shader.name.Contains("Error") || r.sharedMaterial.shader.name == "Standard")
+                Material m = baseMat != null ? new Material(baseMat) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                m.color = targetCol;
+                if (m.HasProperty("_EmissionColor"))
                 {
-                    Material m = baseMat != null ? new Material(baseMat) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                    m.color = targetCol;
-                    r.sharedMaterial = m;
+                    m.EnableKeyword("_EMISSION");
+                    m.SetColor("_EmissionColor", emitCol);
                 }
+                r.sharedMaterial = m;
             }
+        }
+
+        private void BuildGroundBeacon()
+        {
+            GameObject b = new GameObject("BallBeacon");
+            b.transform.SetParent(transform, false);
+            b.transform.localPosition = new Vector3(0f, 1.35f, 0f);
+            _beacon = b.transform;
+
+            GameObject diamond = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(diamond.GetComponent<Collider>());
+            diamond.transform.SetParent(b.transform, false);
+            diamond.transform.localRotation = Quaternion.Euler(45f, 45f, 0f);
+            diamond.transform.localScale = new Vector3(0.32f, 0.32f, 0.32f);
+
+            Shader sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            Material m = new Material(sh);
+            m.color = _isGolden ? new Color(1f, 0.92f, 0.2f) : new Color(0.2f, 1f, 0.9f);
+            if (m.HasProperty("_EmissionColor"))
+            {
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", m.color * 0.9f);
+            }
+            diamond.GetComponent<Renderer>().sharedMaterial = m;
         }
 
         public override void OnNetworkSpawn()
@@ -68,13 +98,16 @@ namespace WaterParty.Gameplay
                 }
             }
             if (_col != null) _col.enabled = !carried;
+            if (_beacon != null) _beacon.gameObject.SetActive(!carried);
 
             bool hideForLocalFpv = carried && NetworkManager.Singleton != null && CarrierClientId.Value == NetworkManager.Singleton.LocalClientId;
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
+                if (_beacon != null && r.transform.IsChildOf(_beacon)) continue;
                 r.shadowCastingMode = hideForLocalFpv ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
             }
         }
+
         private void FixedUpdate()
         {
             if (!IsServer) return;
@@ -82,7 +115,7 @@ namespace WaterParty.Gameplay
 
             if (!IsCarried.Value && _pickupCooldown <= 0f)
             {
-                Collider[] hits = Physics.OverlapSphere(transform.position, 1.25f, ~0, QueryTriggerInteraction.Ignore);
+                Collider[] hits = Physics.OverlapSphere(transform.position, 1.35f, ~0, QueryTriggerInteraction.Ignore);
                 foreach (var h in hits)
                 {
                     var motor = h.GetComponentInParent<SlipperyPlayerMotor>();
@@ -97,10 +130,16 @@ namespace WaterParty.Gameplay
 
         private void LateUpdate()
         {
+            if (_beacon != null && _beacon.gameObject.activeSelf)
+            {
+                _beacon.Rotate(Vector3.up, 180f * Time.deltaTime, Space.World);
+                _beacon.localPosition = new Vector3(0f, 1.35f + Mathf.Sin(Time.time * 4.5f) * 0.18f, 0f);
+            }
+
             if (!IsCarried.Value || NetworkManager.Singleton == null) return;
             if (NetworkManager.Singleton.ConnectedClients.TryGetValue(CarrierClientId.Value, out var client) && client.PlayerObject != null)
             {
-                transform.position = client.PlayerObject.transform.position + Vector3.up * 2.05f;
+                transform.position = client.PlayerObject.transform.position + Vector3.up * 2.15f;
                 transform.rotation = client.PlayerObject.transform.rotation;
             }
         }

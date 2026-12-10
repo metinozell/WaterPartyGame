@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -19,7 +19,7 @@ namespace WaterParty.Network
         [SerializeField] private float roundDuration = 90f;
         [SerializeField] private int roundsToWin = 2;
         [SerializeField] private float goldenDonutTriggerTime = 20f;
-        [SerializeField] private float powerUpInterval = 25f;
+        [SerializeField] private float powerUpInterval = 14f;
 
         [Header("Prefabs")]
         [SerializeField] private GameObject donutPrefab;
@@ -103,7 +103,7 @@ namespace WaterParty.Network
             _powerUpTimer += Time.deltaTime;
             if (_powerUpTimer >= powerUpInterval)
             {
-                _powerUpTimer = 0f;
+                _powerUpTimer = 10f;
                 SpawnRandomPowerUp();
             }
         }
@@ -126,7 +126,7 @@ namespace WaterParty.Network
             BlueScore.Value = 0;
             IsGoldenGoal.Value = false;
             GoldenDonutActive.Value = false;
-            _powerUpTimer = 0f;
+            _powerUpTimer = 10f;
 
             EnsureBots(); ResetAllPlayers(); if (_countdownCo != null) StopCoroutine(_countdownCo); _countdownCo = StartCoroutine(RoundCountdownCo());
             RespawnMainDonut();
@@ -372,6 +372,19 @@ namespace WaterParty.Network
                 rb.linearVelocity = Vector3.zero;
                 rb.angularVelocity = Vector3.zero;
             }
+        }
+
+        public void AnnounceToClient(ulong clientId, string message)
+        {
+            if (!IsServer) return;
+            var send = new ClientRpcParams { Send = new ClientRpcSendParams { TargetClientIds = new[] { clientId } } };
+            ShowTargetedBannerClientRpc(message, send);
+        }
+
+        [ClientRpc]
+        private void ShowTargetedBannerClientRpc(string message, ClientRpcParams rpcParams = default)
+        {
+            OnBannerEvent?.Invoke(message);
         }
 
         [ClientRpc]

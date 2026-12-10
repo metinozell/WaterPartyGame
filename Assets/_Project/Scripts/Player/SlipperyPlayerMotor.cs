@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -39,7 +39,7 @@ namespace WaterParty.Player
             _rb = GetComponent<Rigidbody>();
             _rb.freezeRotation = true;
             _rb.linearDamping = iceDrag;
-            _isBot = GetComponent("WaterPartyBotAI") != null; if (GetComponent<PlayerOverheadTag>() == null) gameObject.AddComponent<PlayerOverheadTag>(); if (GetComponent<ContactShadowGrounder>() == null) gameObject.AddComponent<ContactShadowGrounder>();
+            _isBot = GetComponent("WaterPartyBotAI") != null; if (GetComponent<PlayerOverheadTag>() == null) gameObject.AddComponent<PlayerOverheadTag>(); if (GetComponent<ContactShadowGrounder>() == null) gameObject.AddComponent<ContactShadowGrounder>(); if (GetComponent<HoseVisualController>() == null) gameObject.AddComponent<HoseVisualController>();
         }
 
         public override void OnNetworkSpawn()
@@ -49,7 +49,8 @@ namespace WaterParty.Player
 
             if (IsOwner && !_isBot)
             {
-                SubmitProfileServerRpc(PlayerPreferencesStore.PlayerName, PlayerPreferencesStore.SelectedTeam, PlayerPreferencesStore.SelectedMascot);
+                if (PlayerPreferencesStore.MouseSensitivity < 0.15f) PlayerPreferencesStore.MouseSensitivity = 1.0f;
+            SubmitProfileServerRpc(PlayerPreferencesStore.PlayerName, PlayerPreferencesStore.SelectedTeam, PlayerPreferencesStore.SelectedMascot);
             }
         }
 
@@ -81,7 +82,7 @@ namespace WaterParty.Player
         private void Update()
         {
             if (!IsOwner || _isBot) return;
-            SendInputServerRpc(ReadMoveInput(), transform.eulerAngles.y);
+            var rig = GetComponent<FirstPersonCameraRig>(); SendInputServerRpc(ReadMoveInput(), rig != null ? rig.Yaw : transform.eulerAngles.y);
         }
 
         public void SetBotInput(Vector2 move, float yaw)
@@ -129,10 +130,30 @@ namespace WaterParty.Player
 
         public static Vector2 ReadLookDelta()
         {
+            float keyYaw = 0f;
 #if ENABLE_INPUT_SYSTEM
-            return Mouse.current != null ? Mouse.current.delta.ReadValue() : Vector2.zero;
+            var kb = Keyboard.current;
+            if (kb != null)
+            {
+                if (kb.rightArrowKey.isPressed) keyYaw += 14f;
+                if (kb.leftArrowKey.isPressed) keyYaw -= 14f;
+            }
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+            Vector2 md = Mouse.current != null ? Mouse.current.delta.ReadValue() : Vector2.zero;
+            return new Vector2(md.x + keyYaw, md.y);
 #else
-            return new Vector2(Input.GetAxis("Mouse X") * 15f, Input.GetAxis("Mouse Y") * 15f);
+            if (Input.GetKey(KeyCode.RightArrow)) keyYaw += 14f;
+            if (Input.GetKey(KeyCode.LeftArrow)) keyYaw -= 14f;
+            if (Input.GetMouseButtonDown(0) && Cursor.lockState != CursorLockMode.Locked)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+            return new Vector2(Input.GetAxis("Mouse X") * 15f + keyYaw, Input.GetAxis("Mouse Y") * 15f);
 #endif
         }
 

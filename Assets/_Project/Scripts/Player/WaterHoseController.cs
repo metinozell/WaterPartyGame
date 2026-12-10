@@ -1,4 +1,4 @@
-using Unity.Netcode;
+﻿using Unity.Netcode;
 using UnityEngine;
 using WaterParty.Gameplay;
 
@@ -16,6 +16,8 @@ namespace WaterParty.Player
 
         public NetworkVariable<float> CurrentPressure = new NetworkVariable<float>(5f);
         public NetworkVariable<bool> IsFiring = new NetworkVariable<bool>(false);
+        public NetworkVariable<bool> HasSpinShot = new NetworkVariable<bool>(false);
+        public void GrantSpinShotServer() { if (IsServer) HasSpinShot.Value = true; }
 
         private Rigidbody _rb;
         private FirstPersonCameraRig _fpvRig;
@@ -23,6 +25,7 @@ namespace WaterParty.Player
         private bool _wasFiring;
         private bool _inHydrantZone;
         private bool _isBot; private float _lastHitRpcTime;
+        private readonly System.Collections.Generic.Dictionary<Rigidbody, float> _knockCooldowns = new System.Collections.Generic.Dictionary<Rigidbody, float>();
 
         private void Awake()
         {
@@ -94,14 +97,31 @@ namespace WaterParty.Player
             Rigidbody hitRb = col.attachedRigidbody;
             if (hitRb != null && hitRb != _rb)
             {
-                hitRb.AddForce(pushDir * enemyPushForce, ForceMode.Acceleration);
-                hitRb.AddForce(pushDir * enemyKnockbackImpulse, ForceMode.Impulse);
+                Vector3 flatPush = new Vector3(pushDir.x, 0f, pushDir.z).normalized;
+                hitRb.AddForce(flatPush * enemyPushForce, ForceMode.Acceleration);
+                if (!_knockCooldowns.TryGetValue(hitRb, out float nextKnock) || Time.time >= nextKnock)
+                {
+                    _knockCooldowns[hitRb] = Time.time + 0.45f;
+                    hitRb.AddForce((flatPush + Vector3.up * 0.22f).normalized * enemyKnockbackImpulse, ForceMode.Impulse);
+                }
+                if (hitRb.linearVelocity.y > 4.2f)
+                    hitRb.linearVelocity = new Vector3(hitRb.linearVelocity.x, 4.2f, hitRb.linearVelocity.z);
                 var carried = FindFirstObjectByType<DonutBall>();
+                bool knockedDonut = false;
                 if (carried != null && carried.IsCarried.Value)
                 {
                     var netObj = hitRb.GetComponent<NetworkObject>();
-                    if (netObj != null && carried.CarrierClientId.Value == netObj.OwnerClientId) carried.KnockOff();
+                    if (netObj != null && carried.CarrierClientId.Value == netObj.OwnerClientId) { carried.KnockOff(); knockedDonut = true; }
                 }
+                bool triggerSpin = false;
+                if (HasSpinShot.Value)
+                {
+                    HasSpinShot.Value = false;
+                    triggerSpin = true;
+                }
+                var slap = hitRb.GetComponent<SlapstickCharacterFX>();
+                if (slap != null) slap.ApplyWaterImpactServer(pushDir, triggerSpin);
+                TriggerOwnerHit(true);
                 return true;
             }
             return false;

@@ -1,4 +1,4 @@
-using Unity.Netcode;
+﻿using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,14 +8,14 @@ namespace WaterParty.UI
     {
         private Image _ringBg;
         private Image _ringFill;
-        private Component _hose;
+        private WaterParty.Player.WaterHoseController _hose;
         private System.Reflection.FieldInfo _pressureField;
 
         public override void OnNetworkSpawn()
         {
             CacheHose();
             if (IsOwner && GetComponent("WaterPartyBotAI") == null) BuildFpvCrosshair();
-            else BuildWorldRing();
+            
         }
 
         private void BuildFpvCrosshair()
@@ -72,7 +72,7 @@ namespace WaterParty.UI
             {
                 if (mb != null && mb.GetType().Name.Contains("WaterHose"))
                 {
-                    _hose = mb;
+                    _hose = mb as WaterParty.Player.WaterHoseController;
                     _pressureField = mb.GetType().GetField("CurrentPressure");
                     break;
                 }
@@ -103,7 +103,7 @@ namespace WaterParty.UI
             else
             {
                 _ringFill.fillAmount = ratio;
-                _ringFill.color = new Color(0f, 0.92f, 1f, 0.9f);
+                _ringFill.color = (_hose != null && _hose.HasSpinShot.Value) ? new Color(0.95f, 0.35f, 1f, 0.95f) : new Color(0f, 0.92f, 1f, 0.9f);
             }
         }
 
